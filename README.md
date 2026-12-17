@@ -42,6 +42,7 @@ src/metrics.py                Recall@k, NDCG@k, coverage, diversity, novelty, bo
 src/models.py                 popularity, random, ALS retrieval, reordering, item-based kNN, BPR
 src/ranking.py                ranking features and the logistic-regression ranker
 pyproject.toml, uv.lock       dependencies
+final_top10.csv               final top-10 per evaluated user (output of the ALS pipeline)
 ```
 
 The notebooks only execute and interpret; the pipeline itself is implemented in `src/`, so that every model is
