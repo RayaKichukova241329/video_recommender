@@ -1,7 +1,6 @@
 [project]
 name = "video-recommender"
 version = "0.1.0"
-description = "Add your description here"
 readme = "README.md"
 authors = [
     { name = "Raya Kichukova", email = "241329@buas.nl" }
