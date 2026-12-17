@@ -174,18 +174,25 @@ class ItemKNN:
         self.popular = list(popularity_scores(train).index)
         return self
 
+    def scores(self, user) -> pd.Series:
+        """kNN score for every video: the user's pair scores x the (pruned) similarity matrix."""
+        s = np.asarray(self.matrix[self.uix[user]] @ self.sim).ravel()
+        return pd.Series(s, index=self.videos)
+
     def recommend(self, users, k: int = 10) -> dict:
         out = {}
         for u in users:
             seen = self.seen.get(u, set())
             if u in self.uix:
-                scores = np.asarray(self.matrix[self.uix[u]] @ self.sim).ravel()
-                s = pd.Series(scores, index=self.videos)
-                ranked = s.sort_values(ascending=False, kind="mergesort").index
+                ranked = self.scores(u).sort_values(ascending=False, kind="mergesort").index
             else:
                 ranked = self.popular
             out[u] = [v for v in ranked if v not in seen][:k]
         return out
+
+    def candidates(self, users, n: int = 100) -> dict:
+        """Same interface as ALSRetriever, so kNN can be used as the retrieval stage."""
+        return self.recommend(users, k=n)
 
 # ---------------------------------------------------------------------------
 # Comparison model 2: BPR (Rendle et al. 2009) - same model shape as ALS, pairwise objective

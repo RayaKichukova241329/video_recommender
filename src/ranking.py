@@ -7,11 +7,11 @@ from sklearn.preprocessing import StandardScaler
 
 from src.data import relevance
 
-FEATURES = ["als_score", "cat_preferred", "cat_share", "recent_cat_share", "creator_share",
+FEATURES = ["retrieval_score", "cat_preferred", "cat_share", "recent_cat_share", "creator_share",
             "hashtag_overlap", "cat_skip_rate", "popularity", "video_engage_rate", "length_diff"]
 
 
-def build_features(history: pd.DataFrame, cands: dict, als, users: pd.DataFrame,
+def build_features(history: pd.DataFrame, cands: dict, retriever, users: pd.DataFrame,
                    videos: pd.DataFrame, recent_days: int = 30) -> pd.DataFrame:
     """One row per (user, candidate). Every feature is computed from `history` only
     (interactions before the cut), so nothing from the evaluation period leaks in."""
@@ -42,14 +42,14 @@ def build_features(history: pd.DataFrame, cands: dict, als, users: pd.DataFrame,
 
     rows = []
     for u, vids in cands.items():
-        als_s = als.scores(u) if u in als.uix else None
+        ret_s = retriever.scores(u) if u in retriever.uix else None
         tags_u = user_tags.get(u, set())
         for v in vids:
             cat, creator = vid.at[v, "category"], vid.at[v, "creator_id"]
             tags_v = set(vid.at[v, "hashtags"].split("|"))
             rows.append({
                 "user_id": u, "video_id": v,
-                "als_score": als_s[v] if als_s is not None else 0.0,
+                "retrieval_score": ret_s[v] if ret_s is not None else 0.0,
                 "cat_preferred": int(cat in preferred.get(u, set())),
                 "cat_share": cat_share.get((u, cat), 0.0),
                 "recent_cat_share": recent_share.get((u, cat), 0.0),
